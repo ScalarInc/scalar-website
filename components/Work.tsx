@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { projects, tracks, type Project, type Track } from "@/lib/projects";
 import Reveal from "./ui/Reveal";
@@ -182,6 +183,11 @@ export default function Work() {
 
   const selected = projects.find((p) => p.slug === open) ?? null;
 
+  // The dialog is portalled to <body>: this section's `relative z-[2]` makes a
+  // stacking context, which would otherwise trap the dialog under the header.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   return (
     <section
       id="work"
@@ -313,9 +319,13 @@ export default function Work() {
         </motion.div>
       </div>
 
-      <AnimatePresence>
-        {selected && <Detail project={selected} onClose={() => setOpen(null)} />}
-      </AnimatePresence>
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {selected && <Detail project={selected} onClose={() => setOpen(null)} />}
+          </AnimatePresence>,
+          document.body
+        )}
     </section>
   );
 }
